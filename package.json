@@ -1,0 +1,8 @@
+{
+  "workspaces": [
+    "packages/rpc",
+    "packages/rpc-node",
+    "packages/rpc-web",
+    "examples/node"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@aminnairi/rpc-example-node",
+  "scripts": {
+    "dev": "tsx index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.6",
+    "tsx": "^4.21.0"
+  },
+  "dependencies": {
+    "zod": "^4.3.5"
+  }
+}
