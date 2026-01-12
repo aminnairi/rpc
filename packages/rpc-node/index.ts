@@ -25,14 +25,35 @@ export type Implementations<Routes extends Record<string, Route<unknown, unknown
 export interface CreateHTTPServerOptions<Routes extends Record<string, Route<unknown, unknown>>> {
   router: Router<Routes>
   implementations: Implementations<Routes>
+  allowedOrigins?: Array<string>
 }
 
 export const createHTTPServer = <Routes extends Record<string, Route<unknown, unknown>>>(options: CreateHTTPServerOptions<Routes>) => {
   const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
     try {
+      response.setHeader("Access-Control-Allow-Headers", "Content-Type,Accept");
+
+      const allowedOrigins = options.allowedOrigins ?? [];
+
+      const allowedOrigin = allowedOrigins.find(allowedOrigin => {
+        return allowedOrigin === request.headers.origin;
+      });
+
+      if (allowedOrigin) {
+        response.setHeader("Access-Control-Allow-Origin", allowedOrigin);
+      }
+
+      const method = (request.method ?? "").trim().toUpperCase();
+
+      if (method === "OPTIONS") {
+        response.statusCode = 200;
+        response.end();
+        return;
+      }
+
       const url = new URL(`http://localhost${request.url}`);
 
-      if (request.method !== "POST") {
+      if (method !== "POST") {
         response.statusCode = 405;
         response.end("Method not allowed");
         return;
