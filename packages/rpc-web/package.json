@@ -3,6 +3,7 @@
   "type": "module",
   "name": "@aminnairi/rpc-web",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "Web adapter for RPC",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",

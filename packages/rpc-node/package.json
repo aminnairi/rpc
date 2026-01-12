@@ -3,6 +3,7 @@
   "type": "module",
   "name": "@aminnairi/rpc-node",
   "version": "0.1.0",
+  "license": "MIT",
   "description": "RPC implementation written in TypeScript for Node.js",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
