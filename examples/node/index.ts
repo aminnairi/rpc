@@ -6,6 +6,9 @@ const host = "0.0.0.0";
 
 const server = createHTTPServer({
   router,
+  allowedOrigins: [
+    "http://localhost:5173"
+  ],
   implementations: {
     hello: async ({ name }) => {
       return {
