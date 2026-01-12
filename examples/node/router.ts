@@ -24,6 +24,16 @@ export const router = createRouter({
       })).parse(output);
     },
   }),
+  toggleTodo: createRoute({
+    parseInput: input => {
+      return z.object({
+        identifier: z.string(),
+      }).parse(input);
+    },
+    parseOutput: output => {
+      return z.null().parse(output);
+    }
+  }),
   hello: createRoute({
     parseInput: input => {
       return z.object({

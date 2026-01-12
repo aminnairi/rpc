@@ -11,7 +11,7 @@ export interface Todo {
   done: boolean
 }
 
-const todos: Todo[] = [];
+let todos: Todo[] = [];
 
 const server = createHTTPServer({
   router,
@@ -40,6 +40,20 @@ const server = createHTTPServer({
     },
     getTodos: async () => {
       return todos;
+    },
+    toggleTodo: async ({ identifier }) => {
+      todos = todos.map(todo => {
+        if (todo.identifier !== identifier) {
+          return todo;
+        }
+
+        return {
+          ...todo,
+          done: !todo.done,
+        };
+      });
+
+      return null;
     }
   },
 });
