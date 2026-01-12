@@ -1,8 +1,17 @@
 import { createHTTPServer } from "@aminnairi/rpc-node";
 import { router } from "./router";
+import { randomUUID } from "node:crypto";
 
 const port = 8000;
 const host = "0.0.0.0";
+
+export interface Todo {
+  identifier: string
+  title: string
+  done: boolean
+}
+
+const todos: Todo[] = [];
 
 const server = createHTTPServer({
   router,
@@ -20,6 +29,18 @@ const server = createHTTPServer({
         message: `Bye, ${firstName}!`,
       };
     },
+    addTodo: async ({ title }) => {
+      todos.push({
+        identifier: randomUUID(),
+        title,
+        done: false,
+      });
+
+      return null;
+    },
+    getTodos: async () => {
+      return todos;
+    }
   },
 });
 
