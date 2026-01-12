@@ -2,7 +2,7 @@ import { Todo } from "@aminnairi/rpc-example-node";
 import { router } from "@aminnairi/rpc-example-node/router";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
-import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
+import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox } from "@mui/material";
 
 const request = createHTTPRequest({
   router,
@@ -45,6 +45,20 @@ export const App = () => {
     });
   }, [title]);
 
+  const toggleTodo = useCallback((identifier: string) => {
+    request("toggleTodo", {
+      identifier
+    }).then(() => {
+      getTodos();
+    }).catch(error => {
+      console.error(error);
+    });
+  }, [getTodos])
+
+  const onTodoClicked = useCallback((identifier: string) => () => {
+    toggleTodo(identifier);
+  }, []);
+
   useEffect(() => {
     getTodos();
   }, [getTodos]);
@@ -61,7 +75,8 @@ export const App = () => {
         <List>
           {todos.map(todo => (
             <ListItem key={todo.identifier}>
-              <ListItemButton>
+              <ListItemButton onClick={onTodoClicked(todo.identifier)}>
+                <Checkbox checked={todo.done} />
                 <ListItemText primary={todo.title} />
               </ListItemButton>
             </ListItem>
