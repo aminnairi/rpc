@@ -60,46 +60,43 @@ export const createHTTPServer = <Routes extends Record<string, Route<unknown, un
       }
 
       for (const routeName in options.router.routes) {
-        if (`/${routeName}` !== url.pathname) {
-          response.statusCode = 404;
-          response.end("Route not found");
-          return;
-        }
+        if (`/${routeName}` === url.pathname) {
+          const route = options.router.routes[routeName];
 
-        const route = options.router.routes[routeName];
-
-        if (!route) {
-          response.statusCode = 404;
-          response.end("Route not found");
-          return;
-        }
-
-        for (const implementationName in options.implementations) {
-          if (`/${implementationName}` !== url.pathname) {
+          if (!route) {
             response.statusCode = 404;
             response.end("Route not found");
             return;
           }
 
-          const implementation = options.implementations[implementationName];
+          for (const implementationName in options.implementations) {
+            if (`/${implementationName}` === url.pathname) {
+              const implementation = options.implementations[implementationName];
 
-          if (!implementation) {
-            response.statusCode = 404;
-            response.end("Route not found");
-            return;
+              if (!implementation) {
+                response.statusCode = 404;
+                response.end("Route not found");
+                return;
+              }
+
+              const requestBody = await getBody(request);
+              const routeInput = route.parseInput(requestBody);
+              const routeOutput = await implementation(routeInput as any);
+              const responseBody = route.parseOutput(routeOutput);
+
+              response.statusCode = 200;
+              response.setHeader("Content-Type", "application/json");
+              response.end(JSON.stringify(responseBody));
+              return;
+            }
           }
-
-          const requestBody = await getBody(request);
-          const routeInput = route.parseInput(requestBody);
-          const routeOutput = await implementation(routeInput as any);
-          const responseBody = route.parseOutput(routeOutput);
-
-          response.statusCode = 200;
-          response.setHeader("Content-Type", "application/json");
-          response.end(JSON.stringify(responseBody));
-          return;
         }
       }
+
+
+      response.statusCode = 404;
+      response.end("Route not found");
+      return;
     } catch (error) {
       response.statusCode = 500;
       response.end(String(error));
