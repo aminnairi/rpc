@@ -1,6 +1,8 @@
+import { Todo } from "@aminnairi/rpc-example-node";
 import { router } from "@aminnairi/rpc-example-node/router";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
-import { useEffect, useState } from "react";
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
+import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText } from "@mui/material";
 
 const request = createHTTPRequest({
   router,
@@ -8,21 +10,64 @@ const request = createHTTPRequest({
 });
 
 export const App = () => {
-  const [message, setMessage] = useState("");
+  const [title, setTitle] = useState("");
+  const [todos, setTodos] = useState<Todo[]>([]);
 
-  useEffect(() => {
-    request("hello", {
-      name: "Amin"
-    }).then(response => {
-      if (response instanceof Error) {
-        setMessage("Failed to get a message from the backend.");
-      } else {
-        setMessage(response.message);
+  const onTitleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
+    setTitle(event.target.value);
+  }, []);
+
+  const getTodos = useCallback(() => {
+    request("getTodos", null).then(todos => {
+      if (todos instanceof Error) {
+        throw new Error
       }
+
+      setTodos(todos);
+    }).catch(error => {
+      console.error(error);
     });
   }, []);
 
+  const addTodo = useCallback((event: FormEvent) => {
+    event.preventDefault();
+
+    request("addTodo", {
+      title,
+    }).then(response => {
+      if (response instanceof Error) {
+        throw new Error
+      }
+
+      getTodos();
+    }).catch(error => {
+      console.error(error);
+    });
+  }, [title]);
+
+  useEffect(() => {
+    getTodos();
+  }, [getTodos]);
+
   return (
-    <p>Message from backend: {message}</p>
+    <Container>
+      <Stack spacing={3} justifyContent="center" height="100vh">
+        <Stack spacing={3} component="form" direction="row" onSubmit={addTodo} justifyContent="center" alignItems="center">
+          <TextField label="Title" value={title} onChange={onTitleChange} size="small" />
+          <Button type="submit" size="small">
+            Add
+          </Button>
+        </Stack>
+        <List>
+          {todos.map(todo => (
+            <ListItem key={todo.identifier}>
+              <ListItemButton>
+                <ListItemText primary={todo.title} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+    </Container>
   );
 }
