@@ -40,8 +40,8 @@ export const createHTTPRequest = <Routes extends Record<string, Route<unknown, u
         signal: signal ?? null,
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
+          "Content-Type": "applications/json",
+          "Accept": "application/json"
         },
         body: JSON.stringify(parameters),
       });
