@@ -2,13 +2,18 @@ import { createServer, IncomingMessage, ServerResponse } from "node:http";
 import type { InputParser, OutputParser, Route, Router } from "@aminnairi/rpc"
 
 const getBody = async (request: IncomingMessage) => {
-  let body = "";
+  try {
 
-  for await (const chunk of request) {
-    body += chunk;
+    let body = "";
+
+    for await (const chunk of request) {
+      body += chunk;
+    }
+
+    return JSON.parse(body);
+  } catch {
+    return null;
   }
-
-  return JSON.parse(body);
 }
 
 export type Implementation<ParseInput extends InputParser<unknown>, ParseOutput extends OutputParser<unknown>> = (input: ReturnType<ParseInput>) => Promise<ReturnType<ParseOutput>>
