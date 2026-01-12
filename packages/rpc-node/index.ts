@@ -94,7 +94,9 @@ export const createHTTPServer = <Routes extends Record<string, Route<unknown, un
           const routeOutput = await implementation(routeInput as any);
           const responseBody = route.parseOutput(routeOutput);
 
-          response.end(JSON.stringify(responseBody))
+          response.statusCode = 200;
+          response.setHeader("Content-Type", "application/json");
+          response.end(JSON.stringify(responseBody));
           return;
         }
       }
