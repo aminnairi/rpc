@@ -1,8 +1,8 @@
 import { Todo } from "@aminnairi/rpc-example-node";
 import { router } from "@aminnairi/rpc-example-node/router";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
-import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox } from "@mui/material";
+import { ChangeEvent, FormEvent, Fragment, useCallback, useEffect, useState } from "react";
+import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, CircularProgress, AppBar, Toolbar, CssBaseline } from "@mui/material";
 
 const request = createHTTPRequest({
   router,
@@ -10,6 +10,7 @@ const request = createHTTPRequest({
 });
 
 export const App = () => {
+  const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
 
@@ -18,6 +19,8 @@ export const App = () => {
   }, []);
 
   const getTodos = useCallback(() => {
+    setLoading(true);
+
     request("getTodos", null).then(todos => {
       if (todos instanceof Error) {
         throw new Error
@@ -26,11 +29,14 @@ export const App = () => {
       setTodos(todos);
     }).catch(error => {
       console.error(error);
+    }).finally(() => {
+      setLoading(false);
     });
   }, []);
 
   const addTodo = useCallback((event: FormEvent) => {
     event.preventDefault();
+    setLoading(true);
 
     request("addTodo", {
       title,
@@ -39,13 +45,17 @@ export const App = () => {
         throw new Error
       }
 
+      setTitle("");
+
       getTodos();
     }).catch(error => {
       console.error(error);
     });
-  }, [title]);
+  }, [title, setLoading]);
 
   const toggleTodo = useCallback((identifier: string) => {
+    setLoading(true);
+
     request("toggleTodo", {
       identifier
     }).then(() => {
@@ -54,6 +64,16 @@ export const App = () => {
       console.error(error);
     });
   }, [getTodos])
+
+  const onClearTodoButtonClicked = useCallback(() => {
+    setLoading(true);
+
+    request("clearTodos", null).then(() => {
+      getTodos();
+    }).catch(error => {
+      console.error(error);
+    });
+  }, []);
 
   const onTodoClicked = useCallback((identifier: string) => () => {
     toggleTodo(identifier);
@@ -64,24 +84,49 @@ export const App = () => {
   }, [getTodos]);
 
   return (
-    <Container>
+    <Container maxWidth="sm">
+      <CssBaseline />
+      <AppBar>
+        <Toolbar>
+          <Typography variant="h6">
+            Tasks
+          </Typography>
+        </Toolbar>
+      </AppBar>
       <Stack spacing={3} justifyContent="center" height="100vh">
-        <Stack spacing={3} component="form" direction="row" onSubmit={addTodo} justifyContent="center" alignItems="center">
-          <TextField label="Title" value={title} onChange={onTitleChange} size="small" />
-          <Button type="submit" size="small">
-            Add
-          </Button>
-        </Stack>
-        <List>
-          {todos.map(todo => (
-            <ListItem key={todo.identifier}>
-              <ListItemButton onClick={onTodoClicked(todo.identifier)}>
-                <Checkbox checked={todo.done} />
-                <ListItemText primary={todo.title} />
-              </ListItemButton>
-            </ListItem>
-          ))}
-        </List>
+        {!loading ? (
+          <Fragment>
+            <Stack spacing={3} component="form" direction="row" onSubmit={addTodo} justifyContent="center" alignItems="center">
+              <TextField label="Title" value={title} onChange={onTitleChange} size="small" />
+              <Button type="submit" size="small">
+                Add
+              </Button>
+            </Stack>
+            <Button onClick={onClearTodoButtonClicked} size="small">
+              Clear
+            </Button>
+            <List disablePadding>
+              {todos.map(todo => (
+                <ListItem key={todo.identifier} disablePadding disableGutters>
+                  <ListItemButton onClick={onTodoClicked(todo.identifier)}>
+                    <Checkbox checked={todo.done} />
+                    <ListItemText primary={todo.title} />
+                  </ListItemButton>
+                </ListItem>
+              ))}
+            </List>
+          </Fragment>
+        ) : (
+          <Stack justifyContent="center" alignItems="center" spacing={3}>
+            <Typography align="center" variant="h6">
+              Loading
+            </Typography>
+            <Typography align="center">
+              Please wait...
+            </Typography>
+            <CircularProgress />
+          </Stack>
+        )}
       </Stack>
     </Container>
   );
