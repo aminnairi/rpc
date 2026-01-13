@@ -31,6 +31,36 @@ cd rpc
 npm i
 ```
 
+### Start the development build for the `@aminnairi/rpc` package
+
+```bash
+npm -w packages/rpc run dev
+```
+
+### Start the development build for the `@aminnairi/rpc-node` package
+
+```bash
+npm -w packages/rpc-node run dev
+```
+
+### Start the development build for the `@aminnairi/rpc-web` package
+
+```bash
+npm -w packages/rpc-web run dev
+```
+
+### Run the node example
+
+```bash
+npm -w examples/node run dev
+```
+
+### Run the web example
+
+```bash
+npm -w examples/web run dev
+```
+
 ### Build the `@aminnairi/rpc` package
 
 ```bash
@@ -47,16 +77,4 @@ npm -w packages/rpc-node run build
 
 ```bash
 npm -w packages/rpc-web run build
-```
-
-### Run the node example
-
-```bash
-npm -w examples/node run dev
-```
-
-### Run the web example
-
-```bash
-npm -w examples/web run dev
 ```
