@@ -10,6 +10,13 @@ Mono repository for `@aminnairi/rpc` and related packages.
 | [`@aminnairi/rpc-node`](./packages/rpc-node) | Node.js adapter for `@aminnairi/rpc`     |
 | [`@aminnairi/rpc-web`](./packages/rpc-web)   | Web adapter for `@aminnairi/rpc`         |
 
+## Examples
+
+| Path                              | Description  |
+| --------------------------------- | ------------ |
+| [`example/node`](./examples/node) | Node example |
+| [`example/web`](./examples/web)   | Web example  |
+
 ## Development
 
 ### Requirements
