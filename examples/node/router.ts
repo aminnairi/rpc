@@ -34,28 +34,12 @@ export const router = createRouter({
       return z.null().parse(output);
     }
   }),
-  hello: createRoute({
+  clearTodos: createRoute({
     parseInput: input => {
-      return z.object({
-        name: z.string(),
-      }).parse(input);
+      return z.null().parse(input);
     },
     parseOutput: output => {
-      return z.object({
-        message: z.string(),
-      }).parse(output);
-    },
-  }),
-  bye: createRoute({
-    parseInput: input => {
-      return z.object({
-        firstName: z.string(),
-      }).parse(input);
-    },
-    parseOutput: output => {
-      return z.object({
-        message: z.string(),
-      }).parse(output);
-    },
+      return z.null().parse(output);
+    }
   }),
 });

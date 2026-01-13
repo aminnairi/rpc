@@ -19,16 +19,6 @@ const server = createHTTPServer({
     "http://localhost:5173"
   ],
   implementations: {
-    hello: async ({ name }) => {
-      return {
-        message: `Hello, ${name}!`,
-      };
-    },
-    bye: async ({ firstName }) => {
-      return {
-        message: `Bye, ${firstName}!`,
-      };
-    },
     addTodo: async ({ title }) => {
       todos.push({
         identifier: randomUUID(),
@@ -53,6 +43,10 @@ const server = createHTTPServer({
         };
       });
 
+      return null;
+    },
+    clearTodos: async () => {
+      todos = [];
       return null;
     }
   },
