@@ -1,45 +1,12 @@
-import { createRoute, createRouter } from "@aminnairi/rpc";
-import z from "zod";
+import { createRouter } from "@aminnairi/rpc";
+import { addTodo } from "./routes/addTodo";
+import { getTodos } from "./routes/getTodos";
+import { toggleTodo } from "./routes/toggleTodos";
+import { clearTodos } from "./routes/clearTodos";
 
 export const router = createRouter({
-  addTodo: createRoute({
-    parseInput: input => {
-      return z.object({
-        title: z.string(),
-      }).parse(input);
-    },
-    parseOutput: output => {
-      return z.null().parse(output);
-    },
-  }),
-  getTodos: createRoute({
-    parseInput: input => {
-      return z.null().parse(input);
-    },
-    parseOutput: output => {
-      return z.array(z.object({
-        identifier: z.string(),
-        title: z.string(),
-        done: z.boolean(),
-      })).parse(output);
-    },
-  }),
-  toggleTodo: createRoute({
-    parseInput: input => {
-      return z.object({
-        identifier: z.string(),
-      }).parse(input);
-    },
-    parseOutput: output => {
-      return z.null().parse(output);
-    }
-  }),
-  clearTodos: createRoute({
-    parseInput: input => {
-      return z.null().parse(input);
-    },
-    parseOutput: output => {
-      return z.null().parse(output);
-    }
-  }),
+  addTodo,
+  getTodos,
+  toggleTodo,
+  clearTodos,
 });
