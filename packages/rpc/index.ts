@@ -7,8 +7,16 @@ export interface Route<Input, Output> {
   parseOutput: OutputParser<Output>
 }
 
-export const createRoute = <Input, Output>(route: Route<Input, Output>): Route<Input, Output> => {
-  return route;
+export type Implementation<Input, Output> = (input: Input) => Promise<Output>
+
+export type CreateImplementation<Input, Output> = (implementation: Implementation<Input, Output>) => Implementation<Input, Output>
+
+export const createRoute = <Input, Output>(route: Route<Input, Output>): [Route<Input, Output>, CreateImplementation<Input, Output>] => {
+  const createImplementation = (implementation: (input: Input) => Promise<Output>) => {
+    return implementation
+  };
+
+  return [route, createImplementation];
 };
 
 export const createRoutes = <Routes extends Route<unknown, unknown>>(routes: Routes): Routes => {
