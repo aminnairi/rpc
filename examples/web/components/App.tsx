@@ -1,4 +1,4 @@
-import { Todo } from "@aminnairi/rpc-example-node";
+import { Todo } from "@aminnairi/rpc-example-node/state";
 import { router } from "@aminnairi/rpc-example-node/router";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
 import { ChangeEvent, FormEvent, Fragment, useCallback, useEffect, useState } from "react";
@@ -13,6 +13,7 @@ export const App = () => {
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
+  const [titleError, setTitleError] = useState("");
 
   const onTitleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setTitle(event.target.value);
@@ -37,19 +38,27 @@ export const App = () => {
   const addTodo = useCallback((event: FormEvent) => {
     event.preventDefault();
     setLoading(true);
+    setTitleError("");
 
     request("addTodo", {
       title,
     }).then(response => {
       if (response instanceof Error) {
+        console.error(response);
         throw new Error
       }
 
-      setTitle("");
+      if (!response.success) {
+        setTitleError("Title cannot be empty");
+        setLoading(false);
+        return;
+      }
 
+      setTitle("");
       getTodos();
     }).catch(error => {
       console.error(error);
+      setLoading(false);
     });
   }, [title, setLoading]);
 
@@ -67,6 +76,7 @@ export const App = () => {
 
   const onClearTodoButtonClicked = useCallback(() => {
     setLoading(true);
+    setTitleError("");
 
     request("clearTodos", null).then(() => {
       getTodos();
@@ -97,7 +107,7 @@ export const App = () => {
         {!loading ? (
           <Fragment>
             <Stack spacing={3} component="form" direction="row" onSubmit={addTodo} justifyContent="center" alignItems="center">
-              <TextField label="Title" value={title} onChange={onTitleChange} size="small" />
+              <TextField label="Title" value={title} onChange={onTitleChange} size="small" error={!!titleError} helperText={titleError ?? "Should not be empty"} />
               <Button type="submit" size="small">
                 Add
               </Button>
