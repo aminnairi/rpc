@@ -8,6 +8,14 @@ export const [addTodo, implementAddTodo] = createRoute({
     }).parse(input);
   },
   parseOutput: output => {
-    return z.null().parse(output);
+    return z.union([
+      z.object({
+        success: z.literal(true),
+      }),
+      z.object({
+        success: z.literal(false),
+        error: z.literal("Empty"),
+      }),
+    ]).parse(output);
   },
 })
