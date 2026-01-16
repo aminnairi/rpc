@@ -1,17 +1,12 @@
 import { createHTTPServer } from "@aminnairi/rpc-node";
 import { router } from "./router";
-import { randomUUID } from "node:crypto";
+import { addTodo } from "./implementations/addTodo";
+import { getTodos } from "./implementations/getTodos";
+import { toggleTodo } from "./implementations/toggleTodo";
+import { clearTodos } from "./implementations/clearTodos";
 
 const port = 8000;
 const host = "0.0.0.0";
-
-export interface Todo {
-  identifier: string
-  title: string
-  done: boolean
-}
-
-let todos: Todo[] = [];
 
 const server = createHTTPServer({
   router,
@@ -19,36 +14,10 @@ const server = createHTTPServer({
     "http://localhost:5173"
   ],
   implementations: {
-    addTodo: async ({ title }) => {
-      todos.push({
-        identifier: randomUUID(),
-        title,
-        done: false,
-      });
-
-      return null;
-    },
-    getTodos: async () => {
-      return todos;
-    },
-    toggleTodo: async ({ identifier }) => {
-      todos = todos.map(todo => {
-        if (todo.identifier !== identifier) {
-          return todo;
-        }
-
-        return {
-          ...todo,
-          done: !todo.done,
-        };
-      });
-
-      return null;
-    },
-    clearTodos: async () => {
-      todos = [];
-      return null;
-    }
+    addTodo,
+    getTodos,
+    toggleTodo,
+    clearTodos,
   },
 });
 
