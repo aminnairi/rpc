@@ -1,9 +1,9 @@
 import { Todo } from "@aminnairi/rpc-example-node/state";
 import { routes } from "@aminnairi/rpc-example-node/routes";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
-import { ChangeEvent, FormEvent, Fragment, useCallback, useEffect, useState } from "react";
-import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, CircularProgress, AppBar, Toolbar, CssBaseline, Fab, SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material";
-import { Edit } from "@mui/icons-material"
+import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
+import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, AppBar, Toolbar, CssBaseline, SpeedDial, SpeedDialAction, SpeedDialIcon, Modal, Paper } from "@mui/material";
+import { AddCircle, DeleteForever, Edit } from "@mui/icons-material"
 
 const request = createHTTPRequest({
   routes,
@@ -15,6 +15,7 @@ export const App = () => {
   const [title, setTitle] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
   const [titleError, setTitleError] = useState("");
+  const [addTodoModalOpened, setAddTodoModalOpened] = useState(false);
 
   const onTitleChange = useCallback((event: ChangeEvent<HTMLInputElement>) => {
     setTitle(event.target.value);
@@ -90,6 +91,14 @@ export const App = () => {
     toggleTodo(identifier);
   }, []);
 
+  const closeAddTodoModal = useCallback(() => {
+    setAddTodoModalOpened(false);
+  }, []);
+
+  const openAddTodoModal = useCallback(() => {
+    setAddTodoModalOpened(true);
+  }, []);
+
   useEffect(() => {
     getTodos();
   }, [getTodos]);
@@ -105,43 +114,40 @@ export const App = () => {
         </Toolbar>
       </AppBar>
       <Stack spacing={3} justifyContent="center" height="100vh">
-        {!loading ? (
-          <Fragment>
-            <Stack spacing={3} component="form" direction="row" onSubmit={addTodo} justifyContent="center" alignItems="center">
-              <TextField label="Title" value={title} onChange={onTitleChange} size="small" error={!!titleError} helperText={titleError ?? "Should not be empty"} />
-              <Button type="submit" size="small">
+        <List disablePadding>
+          {todos.length === 0 ? (
+            <Typography align="center">
+              No todos to display.
+            </Typography>
+          ) : todos.map(todo => (
+            <ListItem key={todo.identifier} disablePadding disableGutters>
+              <ListItemButton onClick={onTodoClicked(todo.identifier)}>
+                <Checkbox checked={todo.done} />
+                <ListItemText primary={todo.title} />
+              </ListItemButton>
+            </ListItem>
+          ))}
+        </List>
+      </Stack>
+      <SpeedDial ariaLabel="Actions" icon={<SpeedDialIcon />} sx={{ position: "absolute", right: "30px", bottom: "30px" }}>
+        <SpeedDialAction icon={<Edit />} slotProps={{ tooltip: { title: "Add" } }} onClick={openAddTodoModal} />
+        <SpeedDialAction icon={<DeleteForever />} slotProps={{ tooltip: { title: "Empty" } }} onClick={onClearTodoButtonClicked} />
+      </SpeedDial>
+      <Modal open={addTodoModalOpened} onClose={closeAddTodoModal}>
+        <Paper sx={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)" }}>
+          <Stack spacing={3} padding={3}>
+            <Typography align="center" variant="h6">
+              New Todo
+            </Typography>
+            <Stack spacing={3} component="form" direction="column" onSubmit={addTodo} justifyContent="center" alignItems="center">
+              <TextField label="Title" value={title} onChange={onTitleChange} size="small" error={!!titleError} helperText={titleError ?? "Should not be empty"} disabled={loading} />
+              <Button type="submit" size="small" variant="contained" disabled={loading} startIcon={<AddCircle />} loading={loading}>
                 Add
               </Button>
             </Stack>
-            <Button onClick={onClearTodoButtonClicked} size="small">
-              Clear
-            </Button>
-            <List disablePadding>
-              {todos.map(todo => (
-                <ListItem key={todo.identifier} disablePadding disableGutters>
-                  <ListItemButton onClick={onTodoClicked(todo.identifier)}>
-                    <Checkbox checked={todo.done} />
-                    <ListItemText primary={todo.title} />
-                  </ListItemButton>
-                </ListItem>
-              ))}
-            </List>
-          </Fragment>
-        ) : (
-          <Stack justifyContent="center" alignItems="center" spacing={3}>
-            <Typography align="center" variant="h6">
-              Loading
-            </Typography>
-            <Typography align="center">
-              Please wait...
-            </Typography>
-            <CircularProgress />
           </Stack>
-        )}
-      </Stack>
-      <SpeedDial ariaLabel="Actions" icon={<SpeedDialIcon />} sx={{ position: "absolute", right: "30px", bottom: "30px" }}>
-        <SpeedDialAction icon={<Edit />} slotProps={{ tooltip: { title: "Add" } }} />
-      </SpeedDial>
+        </Paper>
+      </Modal>
     </Container>
   );
 }
