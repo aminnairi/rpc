@@ -1,7 +1,7 @@
-import { createRoute } from "@aminnairi/rpc";
+import { createHTTPRoute } from "@aminnairi/rpc";
 import z from "zod";
 
-export const [toggleTodo, implementToggleTodo] = createRoute({
+export const [toggleTodo, implementToggleTodo] = createHTTPRoute({
   parseInput: input => {
     return z.object({
       identifier: z.string(),

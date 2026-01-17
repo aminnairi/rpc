@@ -1,4 +1,4 @@
-import type { Route, Router } from "@aminnairi/rpc";
+import type { HTTPRoute } from "@aminnairi/rpc";
 
 export class UnexpectedError extends Error {
   public override readonly name = "UnexpectedError";
@@ -28,13 +28,13 @@ export class CancelError extends Error {
   public override readonly name = "CancelError";
 }
 
-export interface CreateHTTPRequestOptions<Routes extends Record<string, Route<unknown, unknown>>> {
-  router: Router<Routes>,
+export interface CreateHTTPRequestOptions<Routes extends Record<string, HTTPRoute<unknown, unknown>>> {
+  routes: Routes,
   url: string
 }
 
-export const createHTTPRequest = <Routes extends Record<string, Route<unknown, unknown>>>(options: CreateHTTPRequestOptions<Routes>) => {
-  return async <RouteName extends keyof Routes>(routeName: RouteName, parameters: ReturnType<Routes[RouteName]["parseInput"]>, signal?: AbortSignal) => {
+export const createHTTPRequest = <Routes extends Record<string, HTTPRoute<unknown, unknown>>>(options: CreateHTTPRequestOptions<Routes>) => {
+  async function request<RouteName extends keyof Routes>(routeName: RouteName, parameters: ReturnType<Routes[RouteName]["parseInput"]>, signal?: AbortSignal): Promise<BadResponseError | UnexpectedError | UnknownRouteError | ReturnType<Routes[RouteName]["parseOutput"]> | CancelError> {
     try {
       const response = await fetch(`${options.url}/${String(routeName)}`, {
         signal: signal ?? null,
@@ -52,7 +52,7 @@ export const createHTTPRequest = <Routes extends Record<string, Route<unknown, u
       }
 
       const body = await response.json();
-      const route = options.router.routes[routeName];
+      const route = options.routes[routeName];
 
       if (!route) {
         return new UnknownRouteError(String(routeName));
@@ -68,4 +68,6 @@ export const createHTTPRequest = <Routes extends Record<string, Route<unknown, u
       return new UnexpectedError(error);
     }
   }
+
+  return request;
 }

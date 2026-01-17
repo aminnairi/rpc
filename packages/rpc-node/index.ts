@@ -1,5 +1,5 @@
 import { createServer, IncomingMessage, ServerResponse } from "node:http";
-import type { InputParser, OutputParser, Route, Router } from "@aminnairi/rpc"
+import type { InputParser, OutputParser, HTTPRoute } from "@aminnairi/rpc"
 
 const getBody = async (request: IncomingMessage) => {
   try {
@@ -18,17 +18,17 @@ const getBody = async (request: IncomingMessage) => {
 
 export type Implementation<ParseInput extends InputParser<unknown>, ParseOutput extends OutputParser<unknown>> = (input: ReturnType<ParseInput>) => Promise<ReturnType<ParseOutput>>
 
-export type Implementations<Routes extends Record<string, Route<unknown, unknown>>> = {
+export type Implementations<Routes extends Record<string, HTTPRoute<unknown, unknown>>> = {
   [RouteName in keyof Routes]: Implementation<Routes[RouteName]["parseInput"], Routes[RouteName]["parseOutput"]>
 }
 
-export interface CreateHTTPServerOptions<Routes extends Record<string, Route<unknown, unknown>>> {
-  router: Router<Routes>
+export interface CreateHTTPServerOptions<Routes extends Record<string, HTTPRoute<unknown, unknown>>> {
+  routes: Routes
   implementations: Implementations<Routes>
   allowedOrigins?: Array<string>
 }
 
-export const createHTTPServer = <Routes extends Record<string, Route<unknown, unknown>>>(options: CreateHTTPServerOptions<Routes>) => {
+export const createHTTPServer = <Routes extends Record<string, HTTPRoute<unknown, unknown>>>(options: CreateHTTPServerOptions<Routes>) => {
   const server = createServer(async (request: IncomingMessage, response: ServerResponse) => {
     try {
       response.setHeader("Access-Control-Allow-Headers", "Content-Type,Accept");
@@ -59,9 +59,9 @@ export const createHTTPServer = <Routes extends Record<string, Route<unknown, un
         return;
       }
 
-      for (const routeName in options.router.routes) {
+      for (const routeName in options.routes) {
         if (`/${routeName}` === url.pathname) {
-          const route = options.router.routes[routeName];
+          const route = options.routes[routeName];
 
           if (!route) {
             response.statusCode = 404;

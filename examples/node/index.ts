@@ -1,5 +1,5 @@
 import { createHTTPServer } from "@aminnairi/rpc-node";
-import { router } from "./router";
+import { routes } from "./routes";
 import { addTodo } from "./implementations/addTodo";
 import { getTodos } from "./implementations/getTodos";
 import { toggleTodo } from "./implementations/toggleTodo";
@@ -9,7 +9,7 @@ const port = 8000;
 const host = "0.0.0.0";
 
 const server = createHTTPServer({
-  router,
+  routes,
   allowedOrigins: [
     "http://localhost:5173"
   ],

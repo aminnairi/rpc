@@ -1,12 +1,12 @@
 import { Todo } from "@aminnairi/rpc-example-node/state";
-import { router } from "@aminnairi/rpc-example-node/router";
+import { routes } from "@aminnairi/rpc-example-node/routes";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
 import { ChangeEvent, FormEvent, Fragment, useCallback, useEffect, useState } from "react";
 import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, CircularProgress, AppBar, Toolbar, CssBaseline, Fab, SpeedDial, SpeedDialAction, SpeedDialIcon } from "@mui/material";
 import { Edit } from "@mui/icons-material"
 
 const request = createHTTPRequest({
-  router,
+  routes,
   url: "http://localhost:8000"
 });
 
