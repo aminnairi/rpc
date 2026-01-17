@@ -2,8 +2,8 @@ import { Todo } from "@aminnairi/rpc-example-node/state";
 import { routes } from "@aminnairi/rpc-example-node/routes";
 import { createHTTPRequest } from "@aminnairi/rpc-web";
 import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from "react";
-import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, AppBar, Toolbar, CssBaseline, SpeedDial, SpeedDialAction, SpeedDialIcon, Modal, Paper } from "@mui/material";
-import { AddCircle, DeleteForever, Edit } from "@mui/icons-material"
+import { Container, TextField, Button, Stack, List, ListItem, ListItemButton, ListItemText, Checkbox, Typography, AppBar, Toolbar, CssBaseline, SpeedDial, SpeedDialAction, SpeedDialIcon, Modal, Paper, Backdrop } from "@mui/material";
+import { AddCircle, Checklist, DeleteForever, Edit } from "@mui/icons-material"
 
 const request = createHTTPRequest({
   routes,
@@ -116,13 +116,19 @@ export const App = () => {
       <Stack spacing={3} justifyContent="center" height="100vh">
         <List disablePadding>
           {todos.length === 0 ? (
-            <Typography align="center">
-              No todos to display.
-            </Typography>
+            <Stack spacing={3} alignItems="center" justifyContent="center">
+              <Checklist sx={{ fontSize: "30px" }} />
+              <Typography align="center">
+                No todos to display.
+              </Typography>
+              <Button startIcon={<AddCircle />} variant="outlined" size="small" onClick={openAddTodoModal}>
+                Add
+              </Button>
+            </Stack>
           ) : todos.map(todo => (
             <ListItem key={todo.identifier} disablePadding disableGutters>
-              <ListItemButton onClick={onTodoClicked(todo.identifier)}>
-                <Checkbox checked={todo.done} />
+              <ListItemButton onClick={onTodoClicked(todo.identifier)} disabled={loading}>
+                <Checkbox checked={todo.done} tabIndex={-1} />
                 <ListItemText primary={todo.title} />
               </ListItemButton>
             </ListItem>
@@ -148,6 +154,7 @@ export const App = () => {
           </Stack>
         </Paper>
       </Modal>
+      <Backdrop open={addTodoModalOpened} />
     </Container>
   );
 }
