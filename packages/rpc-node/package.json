@@ -9,11 +9,14 @@
   "types": "dist/index.d.ts",
   "scripts": {
     "dev": "rolldown -c rolldown.config.ts --watch",
+    "test": "vitest run",
     "build": "rolldown -c rolldown.config.ts && tsc"
   },
   "devDependencies": {
     "@types/node": "^25.0.6",
     "rolldown": "^1.0.0-beta.59",
-    "rollup-plugin-node-externals": "^8.1.2"
+    "rollup-plugin-node-externals": "^8.1.2",
+    "vitest": "^4.0.17",
+    "zod": "^4.3.5"
   }
 }
