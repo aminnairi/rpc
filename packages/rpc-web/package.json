@@ -1,5 +1,5 @@
 {
-  "private": true,
+  "private": false,
   "type": "module",
   "name": "@aminnairi/rpc-web",
   "version": "0.1.0",
@@ -11,6 +11,9 @@
     "dev": "rolldown -c rolldown.config.ts --watch",
     "build": "rolldown -c rolldown.config.ts && tsc"
   },
+  "files": [
+    "dist"
+  ],
   "devDependencies": {
     "@types/node": "^25.0.6",
     "rolldown": "^1.0.0-beta.59",
